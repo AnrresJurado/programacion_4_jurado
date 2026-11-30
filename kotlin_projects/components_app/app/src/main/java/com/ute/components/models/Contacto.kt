@@ -1,5 +1,4 @@
-package com.ute.components.models
-
+package com.ute.componentes.models
 data class Contacto(
     val id:       Int,
     val nombre:   String,
