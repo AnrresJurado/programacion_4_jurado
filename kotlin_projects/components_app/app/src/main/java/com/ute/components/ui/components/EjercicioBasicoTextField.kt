@@ -1,4 +1,4 @@
-package com.ute.componentes.ui.components
+package com.ute.components.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

@@ -1,4 +1,4 @@
-package com.ute.componentes.ui.components
+package com.ute.components.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

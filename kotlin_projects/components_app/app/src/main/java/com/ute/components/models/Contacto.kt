@@ -1,4 +1,4 @@
-package com.ute.componentes.models
+package com.ute.components.models
 data class Contacto(
     val id:       Int,
     val nombre:   String,
@@ -17,4 +17,5 @@ val contactosDeMuestra = listOf(
     Contacto(6, "Pedro Mora",    "pedro@ejemplo.com",  "+593 98 111 2222"),
     Contacto(7, "Elena Vega",    "elena@ejemplo.com",  "+593 98 333 4444", favorito = true),
     Contacto(8, "Diego Paz",     "diego@ejemplo.com",  "+593 98 555 6666"),
+    Contacto(9, "Homero Simpson",    "homero@ejemplo.com",    "+593 99 111 2222", favorito = true)
 )
