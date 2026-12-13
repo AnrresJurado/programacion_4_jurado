@@ -25,8 +25,9 @@ object PreferenciasKeys {
     val NOMBRE_USUARIO   = stringPreferencesKey("nombre_usuario")
     val TAMANO_FUENTE    = intPreferencesKey("tamano_fuente")
     val PRIMERA_VEZ      = booleanPreferencesKey("primera_vez")
-    val TOKEN_SESION     = stringPreferencesKey("token_sesion")
-    val ULTIMA_BUSQUEDA  = stringPreferencesKey("ultima_busqueda")
+    val TOKEN_SESION          = stringPreferencesKey("token_sesion")
+    val ULTIMA_BUSQUEDA       = stringPreferencesKey("ultima_busqueda")
+    val NOTIFICACIONES_ACTIVAS = booleanPreferencesKey("notificaciones_activas")
 }
 
 class PreferenciasRepository(private val context: Context) {
@@ -53,6 +54,10 @@ class PreferenciasRepository(private val context: Context) {
         .catch { emit(emptyPreferences()) }
         .map { prefs -> prefs[PreferenciasKeys.TOKEN_SESION] }
 
+    val notificacionesActivas: Flow<Boolean> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { prefs -> prefs[PreferenciasKeys.NOTIFICACIONES_ACTIVAS] ?: true }
+
     // ── Escritura ────────────────────────────────────────────────────
 
     suspend fun setModoOscuro(activo: Boolean) {
@@ -70,6 +75,12 @@ class PreferenciasRepository(private val context: Context) {
     suspend fun setTamanioFuente(tamano: Int) {
         context.dataStore.edit { prefs ->
             prefs[PreferenciasKeys.TAMANO_FUENTE] = tamano.coerceIn(12, 24)
+        }
+    }
+
+    suspend fun setNotificacionesActivas(activo: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[PreferenciasKeys.NOTIFICACIONES_ACTIVAS] = activo
         }
     }
 

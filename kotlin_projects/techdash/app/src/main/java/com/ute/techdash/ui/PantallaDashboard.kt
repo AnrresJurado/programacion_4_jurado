@@ -1,6 +1,5 @@
 package com.ute.techdash.ui
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.LocalLibrary
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Sensors
@@ -48,11 +48,18 @@ private data class Destino(
 @Composable
 fun PantallaDashboard(navController: NavController) {
     val destinos = listOf(
-        Destino("gps",      "GPS",      "Coordenadas en vivo",   Icons.Default.LocationOn),
-        Destino("sensores", "Sensores", "Acelerómetro y luz",    Icons.Default.Sensors),
-        Destino("hardware", "Hardware", "Dashboard unificado",   Icons.Default.Dashboard),
-        Destino("ajustes",  "Ajustes",  "Tema, nombre y fuente", Icons.Default.Settings)
-        // ← Checkpoint 2 añade "tareas" aquí
+        // Módulos originales intactos
+        Destino("gps",                   "GPS",               "Coordenadas en vivo",          Icons.Default.LocationOn),
+        Destino("sensores",              "Sensores",          "Acelerómetro y luz",           Icons.Default.Sensors),
+        Destino("hardware",              "Hardware",          "Dashboard unificado",          Icons.Default.Dashboard),
+        Destino("ajustes",               "Ajustes",           "Tema, nombre y fuente",        Icons.Default.Settings),
+
+        // Módulos añadidos de Biblioteca
+        Destino("menu_biblioteca",       "Menú Biblioteca",   "Accesos rápidos biblioteca",   Icons.Default.LocalLibrary),
+        Destino("gps_biblioteca",        "GPS Biblioteca",    "Sucursales y puntos entrega",  Icons.Default.LocationOn),
+        Destino("sensores_biblioteca",   "Sensores Biblio",   "Iluminación y movimiento",     Icons.Default.Sensors),
+        Destino("hardware_biblioteca",   "Hardware Biblio",   "Estado de sala y red",         Icons.Default.Dashboard),
+        Destino("hardware_2_biblioteca", "Hardware 2 Biblio", "Dashboard biblioteca v2",      Icons.Default.Dashboard)
     )
 
     Scaffold(
@@ -130,12 +137,17 @@ fun PantallaDashboard(navController: NavController) {
                                     )
                                 }
                             }
-                            Text(d.titulo, fontWeight = FontWeight.SemiBold,
-                                style = MaterialTheme.typography.titleSmall)
-                            Text(d.descripcion,
+                            Text(
+                                d.titulo,
+                                fontWeight = FontWeight.SemiBold,
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            Text(
+                                d.descripcion,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center)
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }
