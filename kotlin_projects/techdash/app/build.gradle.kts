@@ -90,4 +90,13 @@ dependencies {
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
+
+    val media3 = "1.5.1"
+    implementation("androidx.media3:media3-exoplayer:$media3")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3")   // streaming HLS
+    implementation("androidx.media3:media3-exoplayer-dash:$media3")  // streaming DASH
+    implementation("androidx.media3:media3-session:$media3")         // MediaSession
+    implementation("androidx.media3:media3-ui:$media3")              // controles XML
+    implementation("androidx.media3:media3-ui-compose:$media3")      // controles Compose
+    implementation("androidx.media3:media3-datasource-okhttp:$media3") // red con OkHttp
 }
