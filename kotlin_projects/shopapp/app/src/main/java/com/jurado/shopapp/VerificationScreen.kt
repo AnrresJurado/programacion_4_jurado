@@ -38,9 +38,14 @@ import com.jurado.shopapp.theme.TextFaint
 import com.jurado.shopapp.theme.TextPrimary
 import com.jurado.shopapp.theme.TextSecondary
 import com.jurado.shopapp.theme.Warning
+import com.jurado.shopapp.domain.model.Category
+import com.jurado.shopapp.theme.*
 
 @Composable
-fun VerificationScreen() {
+fun VerificationScreen(
+    connectionStatus: String = "Sin conectar",
+    categories: List<Category> = emptyList(),
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -50,23 +55,21 @@ fun VerificationScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(top = 56.dp, start = 24.dp, end = 24.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
         ) {
             Text(
                 text = "ShopApp",
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
                 color = Accent,
-                modifier = Modifier.padding(bottom = 8.dp),
             )
 
             Text(
-                text = "Módulo 1 · Android + Jetpack Compose",
+                text = "Módulo 2 · Conexión con backend",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
-                modifier = Modifier.padding(bottom = 32.dp),
+                modifier = Modifier.padding(top = 8.dp, bottom = 32.dp),
             )
 
             EnvCard(
@@ -83,77 +86,27 @@ fun VerificationScreen() {
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Design System",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextSecondary,
-                letterSpacing = 1.sp,
-                modifier = Modifier
-                    .padding(bottom = 12.dp)
-                    .align(Alignment.Start),
+                text = connectionStatus,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (connectionStatus.startsWith("✅")) Success else Error,
             )
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                listOf(
-                    "Accent" to Accent,
-                    "Success" to Success,
-                    "Warning" to Warning,
-                    "Error" to Error,
-                    "Info" to Info,
-                ).forEach { (label, color) ->
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(44.dp)
-                                .background(color, RoundedCornerShape(8.dp)),
-                        )
-                        Text(
-                            text = label,
-                            fontSize = 9.sp,
-                            color = TextFaint,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            categories.take(3).forEach { cat ->
+                Text(
+                    text = "• ${cat.name} (${cat.totalProducts} productos)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                    modifier = Modifier.padding(vertical = 4.dp),
+                )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = "Modelos de dominio",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextSecondary,
-                letterSpacing = 1.sp,
-                modifier = Modifier
-                    .padding(bottom = 12.dp)
-                    .align(Alignment.Start),
+            com.jurado.shopapp.presentation.components.StreamingPlayerCard(
+                streamUrl = "https://www.youtube.com/watch?v=YE7VzlLtp-4",
             )
-
-            listOf("Auth.kt", "Category.kt", "Product.kt", "Order.kt", "User.kt").forEach { file ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = "domain/model/$file",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Accent,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Text(
-                        text = "✓",
-                        color = Success,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
         }
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.LocalLibrary
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ElevatedCard
@@ -52,6 +53,7 @@ fun PantallaDashboard(navController: NavController) {
         Destino("gps",                   "GPS",               "Coordenadas en vivo",          Icons.Default.LocationOn),
         Destino("sensores",              "Sensores",          "Acelerómetro y luz",           Icons.Default.Sensors),
         Destino("hardware",              "Hardware",          "Dashboard unificado",          Icons.Default.Dashboard),
+        Destino("streaming",             "Media & Video",     "Video y audio online",         Icons.Default.PlayCircle),
         Destino("ajustes",               "Ajustes",           "Tema, nombre y fuente",        Icons.Default.Settings),
 
         // Módulos añadidos de Biblioteca
