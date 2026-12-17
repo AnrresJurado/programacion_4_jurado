@@ -2,8 +2,10 @@ package com.jurado.shopapp.di
 
 import com.jurado.shopapp.data.repository.AuthRepositoryImpl
 import com.jurado.shopapp.data.repository.CategoryRepositoryImpl
+import com.jurado.shopapp.data.repository.ProductRepositoryImpl
 import com.jurado.shopapp.domain.repository.AuthRepository
 import com.jurado.shopapp.domain.repository.CategoryRepository
+import com.jurado.shopapp.domain.repository.ProductRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -19,4 +21,7 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+
+    @Binds @Singleton
+    abstract fun bindProductRepository(impl: ProductRepositoryImpl): ProductRepository
 }
