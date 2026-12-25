@@ -1,16 +1,15 @@
-package com.jurado.shopapp.domain.repository
-
+package com.jurado.shopapp.data.repository
 
 import com.jurado.shopapp.data.remote.api.OrderApi
 import com.jurado.shopapp.data.remote.dto.AddItemRequestDto
 import com.jurado.shopapp.data.remote.dto.UpdateStatusRequestDto
 import com.jurado.shopapp.data.remote.dto.toDomain
+import com.jurado.shopapp.data.remote.parseApiError
 import com.jurado.shopapp.domain.model.Order
 import com.jurado.shopapp.domain.model.OrderStatus
 import com.jurado.shopapp.domain.repository.OrderRepository
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.jurado.shopapp.data.remote.parseApiError
 
 @Singleton
 class OrderRepositoryImpl @Inject constructor(
@@ -70,3 +69,5 @@ class OrderRepositoryImpl @Inject constructor(
         } else throw parseApiError(response.code(), response.errorBody())
     }
 }
+
+
