@@ -196,8 +196,8 @@ fun NavGraph(
                     }
                 } else {
                     ProfileScreen(
-                        authViewModel = authViewModel,
                         onLogout = {
+                            authViewModel.logout()
                             navController.navigate(Screen.Login.route) {
                                 popUpTo(0) { inclusive = true }
                             }
@@ -412,6 +412,25 @@ fun NavGraph(
                     Box(modifier = Modifier.padding(padding)) {
                         UsersAdminScreen()
                     }
+                }
+            }
+
+            composable(Screen.Profile.route) {
+                if (!isAuthenticated) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(Screen.Home.route)
+                        }
+                    }
+                } else {
+                    ProfileScreen(
+                        onLogout = {
+                            authViewModel.logout()
+                            navController.navigate(Screen.Login.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        },
+                    )
                 }
             }
         }

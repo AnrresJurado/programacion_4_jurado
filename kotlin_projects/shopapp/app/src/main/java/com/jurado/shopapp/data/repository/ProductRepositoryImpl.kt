@@ -1,5 +1,7 @@
 package com.jurado.shopapp.data.repository
 
+import android.content.Context
+import android.net.Uri
 import com.jurado.shopapp.data.remote.api.ProductApi
 import com.jurado.shopapp.data.remote.dto.RestockRequestDto
 import com.jurado.shopapp.data.remote.dto.toDomain
@@ -9,12 +11,17 @@ import com.jurado.shopapp.domain.model.Product
 import com.jurado.shopapp.domain.model.ProductFilters
 import com.jurado.shopapp.domain.model.ProductPayload
 import com.jurado.shopapp.domain.repository.ProductRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class ProductRepositoryImpl @Inject constructor(
     private val api: ProductApi,
+    @ApplicationContext private val context: Context,
 ) : ProductRepository {
 
     override suspend fun getProducts(filters: ProductFilters): Result<Pair<List<Product>, Int>> =
@@ -80,4 +87,33 @@ class ProductRepositoryImpl @Inject constructor(
             )
         } else throw parseApiError(response.code(), response.errorBody())
     }
+
+    override suspend fun uploadProductImage(id: Int, uri: Uri): Result<String> =
+        runCatching {
+            val part     = uri.toMultipart(context, fieldName = "image")
+            val response = api.uploadProductImage(id, part)
+            if (response.isSuccessful) {
+                response.body()?.imageUrl
+                    ?: throw IllegalStateException("El servidor no devolvió una URL de imagen")
+            } else {
+                throw parseApiError(response.code(), response.errorBody())
+            }
+        }
+}
+
+// ── Extensión interna reutilizada por ambos repositorios ──────────────────────
+
+/**
+ * Convierte una URI de la galería en un [MultipartBody.Part] listo para Retrofit.
+ * Detecta el MIME type real del archivo; si no puede determinarlo usa `image/jpeg`.
+ */
+internal fun Uri.toMultipart(context: Context, fieldName: String): MultipartBody.Part {
+    val resolver    = context.contentResolver
+    val mimeType    = resolver.getType(this) ?: "image/jpeg"
+    val bytes       = resolver.openInputStream(this)?.use { it.readBytes() }
+        ?: error("No se pudo leer el archivo seleccionado")
+    val requestBody = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+    val extension   = mimeType.substringAfterLast('/', "jpg").substringBefore(';')
+    val fileName    = "upload.$extension"
+    return MultipartBody.Part.createFormData(fieldName, fileName, requestBody)
 }
