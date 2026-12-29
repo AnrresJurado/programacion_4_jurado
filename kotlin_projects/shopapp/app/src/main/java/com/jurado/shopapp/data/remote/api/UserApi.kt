@@ -4,6 +4,8 @@ import com.jurado.shopapp.data.remote.dto.*
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.*
+import retrofit2.http.Body
+import retrofit2.http.POST
 
 interface UserApi {
     @GET("users/")
@@ -48,4 +50,9 @@ interface UserApi {
 
     @GET("users/stats/")
     suspend fun getStats(): Response<UserStatsDto>
+
+    @POST("emails/send/")
+    suspend fun sendNotification(
+        @Body body: SendNotificationDto,
+    ): Response<NotificationResultDto>
 }

@@ -12,6 +12,8 @@ import com.jurado.shopapp.domain.repository.UserRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.jurado.shopapp.data.remote.dto.SendNotificationDto
+import com.jurado.shopapp.domain.model.NotificationResult
 
 @Singleton
 class UserRepositoryImpl @Inject constructor(
@@ -89,4 +91,19 @@ class UserRepositoryImpl @Inject constructor(
             error(response.errorBody()?.string() ?: "Error ${response.code()}")
         }
     }
+
+    override suspend fun sendNotification(
+        subject: String,
+        message: String,
+        userId:  Int?,
+    ): Result<NotificationResult> =
+        runCatching {
+            val response = api.sendNotification(SendNotificationDto(subject, message, userId))
+            if (response.isSuccessful) {
+                val dto = response.body() ?: error("Respuesta vacía del servidor")
+                NotificationResult(dto.detail, dto.sent, dto.failed)
+            } else {
+                error(response.errorBody()?.string() ?: "Error ${response.code()}")
+            }
+        }
 }
