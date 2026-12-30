@@ -1,6 +1,5 @@
 package com.jurado.shopapp.presentation.navigation
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +21,10 @@ import androidx.navigation.navArgument
 import com.jurado.shopapp.presentation.components.LoadingScreen
 import com.jurado.shopapp.presentation.ui.auth.LoginScreen
 import com.jurado.shopapp.presentation.ui.auth.RegisterScreen
+import com.jurado.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
 import com.jurado.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.jurado.shopapp.presentation.ui.uipublic.home.HomeScreen
+import com.jurado.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
 import com.jurado.shopapp.presentation.viewmodel.AuthViewModel
 import com.jurado.shopapp.presentation.viewmodel.CartViewModel
 import com.jurado.shopapp.theme.Surface
@@ -58,6 +59,9 @@ private fun NavGraphContent(
     val isStaff         by authViewModel.isStaff.collectAsState()
     val cartCount       by cartViewModel.totalItems.collectAsState()
 
+    var showCart         by remember { mutableStateOf(false) }
+    var confirmedOrderId by remember { mutableStateOf<Int?>(null) }
+
     // startDestination se fija UNA SOLA VEZ según el estado inicial de la sesión.
     // Si cambiara dinámicamente, NavHost recrearía el grafo y causaría el parpadeo.
     val startDestination = remember {
@@ -72,6 +76,7 @@ private fun NavGraphContent(
     // dentro de un efecto, nunca en el cuerpo de un composable.
     LaunchedEffect(isAuthenticated) {
         if (!isAuthenticated) {
+            showCart = false
             navController.navigate(Screen.Login.route) {
                 popUpTo(0) { inclusive = true }
             }
@@ -95,11 +100,28 @@ private fun NavGraphContent(
                 BottomNavBar(
                     navController = navController,
                     cartCount     = cartCount,
-                    onCartClick   = { navController.navigate(Screen.Cart.route) },
+                    onCartClick   = { showCart = true },
                 )
             }
         },
     ) { innerPadding ->
+
+        // BottomSheet del carrito
+        if (showCart) {
+            CartBottomSheet(
+                cartViewModel   = cartViewModel,
+                isAuthenticated = isAuthenticated,
+                onDismiss       = { showCart = false },
+                onLoginRequired = {
+                    showCart = false
+                    navController.navigate(Screen.Login.route)
+                },
+                onOrderSuccess = { orderId ->
+                    confirmedOrderId = orderId
+                    showCart = false
+                },
+            )
+        }
 
         NavHost(
             navController    = navController,
@@ -154,8 +176,13 @@ private fun NavGraphContent(
             composable(
                 route     = "product/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.IntType }),
-            ) {
-                LoadingScreen("Detalle de producto — M5")
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                ProductDetailScreen(
+                    productId     = id,
+                    onBack        = { navController.popBackStack() },
+                    cartViewModel = cartViewModel,
+                )
             }
 
             // ── CARRITO ────────────────────────────
@@ -225,4 +252,3 @@ fun ScreenWithLogout(
         }
     }
 }
-
