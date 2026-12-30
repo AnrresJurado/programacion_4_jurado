@@ -21,6 +21,9 @@ import androidx.navigation.navArgument
 import com.jurado.shopapp.presentation.components.LoadingScreen
 import com.jurado.shopapp.presentation.ui.auth.LoginScreen
 import com.jurado.shopapp.presentation.ui.auth.RegisterScreen
+import com.jurado.shopapp.presentation.ui.client.orders.OrderDetailScreen
+import com.jurado.shopapp.presentation.ui.client.orders.OrdersScreen
+import com.jurado.shopapp.presentation.ui.client.profile.ProfileScreen
 import com.jurado.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
 import com.jurado.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.jurado.shopapp.presentation.ui.uipublic.home.HomeScreen
@@ -34,53 +37,24 @@ fun NavGraph(
     authViewModel: AuthViewModel,
     cartViewModel: CartViewModel = hiltViewModel(),
 ) {
+    val navController     = rememberNavController()
     val isCheckingSession by authViewModel.isCheckingSession.collectAsState()
+    val isAuthenticated   by authViewModel.isAuthenticated.collectAsState()
+    val isStaff           by authViewModel.isStaff.collectAsState()
+    val cartCount         by cartViewModel.totalItems.collectAsState()
+
+    var showCart by remember { mutableStateOf(false) }
+    var confirmedOrderId by remember { mutableStateOf<Int?>(null) }
 
     if (isCheckingSession) {
         LoadingScreen("Iniciando ShopApp...")
         return
     }
 
-    // Extraemos el contenido en un composable separado para que remember
-    // y LaunchedEffect no queden condicionados por el early-return anterior.
-    NavGraphContent(
-        authViewModel = authViewModel,
-        cartViewModel = cartViewModel,
-    )
-}
-
-@Composable
-private fun NavGraphContent(
-    authViewModel: AuthViewModel,
-    cartViewModel: CartViewModel,
-) {
-    val navController   = rememberNavController()
-    val isAuthenticated by authViewModel.isAuthenticated.collectAsState()
-    val isStaff         by authViewModel.isStaff.collectAsState()
-    val cartCount       by cartViewModel.totalItems.collectAsState()
-
-    var showCart         by remember { mutableStateOf(false) }
-    var confirmedOrderId by remember { mutableStateOf<Int?>(null) }
-
-    // startDestination se fija UNA SOLA VEZ según el estado inicial de la sesión.
-    // Si cambiara dinámicamente, NavHost recrearía el grafo y causaría el parpadeo.
-    val startDestination = remember {
-        when {
-            !isAuthenticated -> Screen.Login.route
-            isStaff          -> Screen.AdminDashboard.route
-            else             -> Screen.Home.route
-        }
-    }
-
-    // Cambios de auth POSTERIORES a la composición inicial se manejan aquí,
-    // dentro de un efecto, nunca en el cuerpo de un composable.
-    LaunchedEffect(isAuthenticated) {
-        if (!isAuthenticated) {
-            showCart = false
-            navController.navigate(Screen.Login.route) {
-                popUpTo(0) { inclusive = true }
-            }
-        }
+    val startDestination = when {
+        !isAuthenticated -> Screen.Login.route
+        isStaff          -> Screen.AdminDashboard.route
+        else             -> Screen.Home.route
     }
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -100,13 +74,13 @@ private fun NavGraphContent(
                 BottomNavBar(
                     navController = navController,
                     cartCount     = cartCount,
-                    onCartClick   = { showCart = true },
+                    onCartClick   = { showCart = true }, // 🔥 clave
                 )
             }
         },
     ) { innerPadding ->
 
-        // BottomSheet del carrito
+        // 🔥 BottomSheet del carrito
         if (showCart) {
             CartBottomSheet(
                 cartViewModel   = cartViewModel,
@@ -185,38 +159,66 @@ private fun NavGraphContent(
                 )
             }
 
-            // ── CARRITO ────────────────────────────
-            composable(Screen.Cart.route) {
-                ScreenWithLogout(
-                    title    = "Carrito — M5",
-                    onLogout = { authViewModel.logout() },
-                )
-            }
-
             // ── PEDIDOS ────────────────────────────
             composable(Screen.Orders.route) {
-                ScreenWithLogout(
-                    title    = "Mis pedidos — M6",
-                    onLogout = { authViewModel.logout() },
+                if (!isAuthenticated) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) { popUpTo(Screen.Home.route) }
+                    }
+                } else {
+                    OrdersScreen(
+                        onOrderClick = { id -> navController.navigate("orders/$id") },
+                    )
+                }
+            }
+
+            // ── DETALLE PEDIDO ─────────────────────
+            composable(
+                route     = Screen.OrderDetail().route,
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                OrderDetailScreen(
+                    orderId = id,
+                    onBack  = { navController.popBackStack() },
                 )
             }
 
             // ── PERFIL ─────────────────────────────
             composable(Screen.Profile.route) {
-                ScreenWithLogout(
-                    title    = "Mi perfil — M6",
-                    onLogout = { authViewModel.logout() },
-                ) {
-                    LoadingScreen("Mi perfil — M6")
+                if (!isAuthenticated) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) { popUpTo(Screen.Home.route) }
+                    }
+                } else {
+                    ProfileScreen(
+                        authViewModel = authViewModel,
+                        onLogout      = {
+                            navController.navigate(Screen.Login.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        },
+                    )
                 }
             }
 
             // ── ADMIN ──────────────────────────────
             composable(Screen.AdminDashboard.route) {
-                ScreenWithLogout(
-                    title    = "Admin Dashboard — M7",
-                    onLogout = { authViewModel.logout() },
-                )
+                if (!isStaff) {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(0)
+                    }
+                } else {
+                    ScreenWithLogout(
+                        title = "Admin Dashboard — M7",
+                        onLogout = {
+                            authViewModel.logout()
+                            navController.navigate(Screen.Login.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
+                    )
+                }
             }
         }
     }
@@ -252,3 +254,4 @@ fun ScreenWithLogout(
         }
     }
 }
+
