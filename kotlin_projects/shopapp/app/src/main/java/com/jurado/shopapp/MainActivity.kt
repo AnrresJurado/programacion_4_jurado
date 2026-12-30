@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.*
 import com.jurado.shopapp.presentation.components.LoadingScreen
+import com.jurado.shopapp.presentation.navigation.NavGraph
 import com.jurado.shopapp.presentation.navigation.Screen
 import com.jurado.shopapp.presentation.ui.auth.LoginScreen
 import com.jurado.shopapp.presentation.ui.auth.RegisterScreen
@@ -34,7 +35,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             ShopAppTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    ShopAppMain()
+                    val authViewModel: AuthViewModel = hiltViewModel()
+                    NavGraph(authViewModel = authViewModel)
+
+                    // Estructura original conservada (descomenta si deseas usarla en lugar de NavGraph)
+                    // ShopAppMain()
                 }
             }
         }
