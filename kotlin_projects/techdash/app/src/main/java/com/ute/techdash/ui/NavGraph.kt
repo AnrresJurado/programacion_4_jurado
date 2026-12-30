@@ -12,6 +12,7 @@ import com.ute.techdash.ui.hardware.gps.PantallaGPS
 import com.ute.techdash.ui.hardware.gps.PantallaGPSBiblioteca
 import com.ute.techdash.ui.hardware.sensores.PantallaSensores
 import com.ute.techdash.ui.hardware.sensores.PantallaSensoresBiblioteca
+import com.ute.techdash.ui.media.PantallaStreaming
 
 @Composable
 fun TechDashNavGraph() {
@@ -23,6 +24,7 @@ fun TechDashNavGraph() {
         composable("sensores")  { PantallaSensores() }
         composable("hardware")  { DashboardHardware() }
         composable("ajustes")   { PantallaAjustes() }
+        composable("streaming") { PantallaStreaming() }
 
         // Rutas añadidas de Biblioteca
         composable("menu_biblioteca")        { PantallaMenuBiblioteca(navController) }

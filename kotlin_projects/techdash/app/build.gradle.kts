@@ -62,41 +62,30 @@ dependencies {
     implementation("androidx.camera:camera-view:$cameraxVersion")
     implementation("androidx.camera:camera-video:$cameraxVersion")
 
-    // Media3 / ExoPlayer para reproducción de video
+    // Media3 / ExoPlayer
     val media3Version = "1.5.1"
     implementation("androidx.media3:media3-exoplayer:$media3Version")
-    implementation("androidx.media3:media3-ui:$media3Version")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3Version")   // streaming HLS
+    implementation("androidx.media3:media3-exoplayer-dash:$media3Version")  // streaming DASH
+    implementation("androidx.media3:media3-session:$media3Version")         // MediaSession
+    implementation("androidx.media3:media3-ui:$media3Version")              // controles XML
+    implementation("androidx.media3:media3-datasource-okhttp:$media3Version") // red con OkHttp
 
     // Coil para mostrar imágenes
     implementation("io.coil-kt:coil-compose:2.7.0")
 
     // Ubicación
     implementation("com.google.android.gms:play-services-location:21.3.0")
-
-        // Soporte de coroutines para Tasks de Play Services — necesario para .await() en lastLocation
-        implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
-
-        // viewModel() composable — necesario para UbicacionViewModel y SensoresViewModel en Compose
-        implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-
-        // Google Maps Compose (para visualizar la ubicación)
-        implementation("com.google.maps.android:maps-compose:6.2.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("com.google.maps.android:maps-compose:6.2.0")
 
     implementation("androidx.navigation:navigation-compose:2.7.7")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
-    // Room  ← usa 2.7.0+; versiones anteriores fallan con KSP2 ("unexpected jvm signature V")
+    // Room
     val roomVersion = "2.7.0"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
-
-    val media3 = "1.5.1"
-    implementation("androidx.media3:media3-exoplayer:$media3")
-    implementation("androidx.media3:media3-exoplayer-hls:$media3")   // streaming HLS
-    implementation("androidx.media3:media3-exoplayer-dash:$media3")  // streaming DASH
-    implementation("androidx.media3:media3-session:$media3")         // MediaSession
-    implementation("androidx.media3:media3-ui:$media3")              // controles XML
-    implementation("androidx.media3:media3-ui-compose:$media3")      // controles Compose
-    implementation("androidx.media3:media3-datasource-okhttp:$media3") // red con OkHttp
 }

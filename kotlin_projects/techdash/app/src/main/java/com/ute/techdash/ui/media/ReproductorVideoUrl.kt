@@ -1,58 +1,172 @@
-import androidx.compose.runtime.*
+package com.ute.techdash.ui.media
+
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Forward10
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay10
+import androidx.compose.material.icons.filled.VolumeOff
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 
-// 📁 Nuevo archivo → ui/media/ReproductorVideoUrl.kt
+fun extraerIdYoutube(url: String): String? {
+    return try {
+        val uri = android.net.Uri.parse(url)
+        val host = uri.host ?: ""
+        when {
+            host.contains("youtube.com") -> {
+                if (uri.path?.contains("/embed/") == true) {
+                    uri.lastPathSegment
+                } else {
+                    uri.getQueryParameter("v")
+                }
+            }
+            host.contains("youtu.be") -> {
+                uri.lastPathSegment
+            }
+            else -> null
+        }
+    } catch (e: Exception) {
+        null
+    }
+}
+
 @Composable
 fun ReproductorVideoUrl(
     url:      String,
     modifier: Modifier = Modifier
 ) {
-    val context        = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val youtubeId = remember(url) { extraerIdYoutube(url) }
 
-    // El reproductor se recrea si cambia la URL
-    val reproductor = remember(url) {
-        ExoPlayer.Builder(context).build().apply {
-            val item = MediaItem.Builder()
-                .setUri(url)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setTitle("Video en streaming")
-                        .build()
-                )
-                .build()
-            setMediaItem(item)
-            prepare()
-            playWhenReady = true
-        }
-    }
+    if (youtubeId != null) {
+        val embedHtml = """
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <style>
+                    body { margin: 0; padding: 0; background-color: black; display: flex; justify-content: center; align-items: center; height: 100vh; }
+                    iframe { width: 100%; height: 100%; border: none; }
+                </style>
+            </head>
+            <body>
+                <iframe src="https://www.youtube.com/embed/$youtubeId?autoplay=1&playsinline=1" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen></iframe>
+            </body>
+            </html>
+        """.trimIndent()
 
-    // Pausar/reanudar con el ciclo de vida
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_RESUME -> reproductor.play()
-                Lifecycle.Event.ON_PAUSE  -> reproductor.pause()
-                else -> {}
+        AndroidView(
+            factory = { ctx ->
+                WebView(ctx).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    webViewClient = WebViewClient()
+                    loadDataWithBaseURL("https://www.youtube.com", embedHtml, "text/html", "utf-8", null)
+                }
+            },
+            modifier = modifier.background(Color.Black)
+        )
+    } else {
+        val context        = LocalContext.current
+        val lifecycleOwner = LocalLifecycleOwner.current
+
+        // El reproductor se recrea si cambia la URL
+        val reproductor = remember(url) {
+            ExoPlayer.Builder(context).build().apply {
+                val item = MediaItem.Builder()
+                    .setUri(url)
+                    .setMediaMetadata(
+                        MediaMetadata.Builder()
+                            .setTitle("Video en streaming")
+                            .build()
+                    )
+                    .build()
+                setMediaItem(item)
+                prepare()
+                playWhenReady = true
             }
         }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            reproductor.release()
-        }
-    }
 
-    Box(modifier = modifier.background(Color.Black)) {
-        PlayerSurface(
-            player      = reproductor,
-            surfaceType = SURFACE_TYPE_SURFACE_VIEW,
-            modifier    = Modifier.fillMaxSize()
-        )
-        ControlesReproductor(reproductor = reproductor)
+        // Pausar/reanudar con el ciclo de vida
+        DisposableEffect(lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> reproductor.play()
+                    Lifecycle.Event.ON_PAUSE  -> reproductor.pause()
+                    else -> {}
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+                reproductor.release()
+            }
+        }
+
+        Box(modifier = modifier.background(Color.Black)) {
+            AndroidView(
+                factory = { ctx ->
+                    PlayerView(ctx).apply {
+                        player = reproductor
+                        useController = false
+                    }
+                },
+                update = { playerView ->
+                    playerView.player = reproductor
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+            ControlesReproductor(reproductor = reproductor)
+        }
     }
 }
 
