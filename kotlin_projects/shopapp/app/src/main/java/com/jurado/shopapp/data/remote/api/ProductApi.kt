@@ -4,6 +4,7 @@ package com.jurado.shopapp.data.remote.api
 import com.jurado.shopapp.data.remote.dto.*
 import retrofit2.Response
 import retrofit2.http.*
+import okhttp3.MultipartBody
 
 interface ProductApi {
     @GET("products/")
@@ -37,4 +38,11 @@ interface ProductApi {
 
     @GET("products/stats/")
     suspend fun getStats(): Response<ProductStatsDto>
+
+    @Multipart
+    @PATCH("products/{id}/")
+    suspend fun uploadProductImage(
+        @Path("id") id: Int,
+        @Part image: MultipartBody.Part,
+    ): Response<ProductDto>
 }
