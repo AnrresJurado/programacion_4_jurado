@@ -16,9 +16,12 @@ import com.jurado.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.jurado.shopapp.presentation.ui.admin.orders.OrderAdminDetailScreen
 import com.jurado.shopapp.presentation.ui.admin.orders.OrdersAdminScreen
 import com.jurado.shopapp.presentation.ui.admin.products.ProductsAdminScreen
+import com.jurado.shopapp.presentation.ui.admin.users.SendNotificationScreen
 import com.jurado.shopapp.presentation.ui.admin.users.UsersAdminScreen
+import com.jurado.shopapp.presentation.ui.auth.ForgotPasswordScreen
 import com.jurado.shopapp.presentation.ui.auth.LoginScreen
 import com.jurado.shopapp.presentation.ui.auth.RegisterScreen
+import com.jurado.shopapp.presentation.ui.auth.ResetPasswordConfirmScreen
 import com.jurado.shopapp.presentation.ui.client.orders.OrderDetailScreen
 import com.jurado.shopapp.presentation.ui.client.orders.OrdersScreen
 import com.jurado.shopapp.presentation.ui.client.profile.ProfileScreen
@@ -45,6 +48,15 @@ fun NavGraph(
 
     var showCart         by remember { mutableStateOf(false) }
     var confirmedOrderId by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(confirmedOrderId) {
+        confirmedOrderId?.let { orderId ->
+            navController.navigate("orders/$orderId") {
+                launchSingleTop = true
+            }
+            confirmedOrderId = null
+        }
+    }
 
     if (isCheckingSession) {
         LoadingScreen("Iniciando ShopApp...")
@@ -113,6 +125,7 @@ fun NavGraph(
                         }
                     },
                     onNavigateToRegister = { navController.navigate(Screen.Register.route) },
+                    onForgotPassword     = { navController.navigate(Screen.ForgotPassword.route) },
                     viewModel            = authViewModel,
                 )
             }
@@ -128,6 +141,25 @@ fun NavGraph(
                     },
                     onNavigateToLogin = { navController.popBackStack() },
                     viewModel         = authViewModel,
+                )
+            }
+
+            // ── Recuperación de contraseña ───────────
+            composable(Screen.ForgotPassword.route) {
+                ForgotPasswordScreen(
+                    onBack        = { navController.popBackStack() },
+                    onGoToConfirm = { navController.navigate(Screen.ResetPasswordConfirm.route) },
+                )
+            }
+
+            composable(Screen.ResetPasswordConfirm.route) {
+                ResetPasswordConfirmScreen(
+                    onBack         = { navController.popBackStack() },
+                    onResetSuccess = {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(Screen.Login.route) { inclusive = true }
+                        }
+                    },
                 )
             }
 
@@ -167,11 +199,11 @@ fun NavGraph(
                             popUpTo(Screen.Home.route)
                         }
                     }
-                } else {
-                    OrdersScreen(
-                        onOrderClick = { id -> navController.navigate("orders/$id") },
-                    )
+                    return@composable
                 }
+                OrdersScreen(
+                    onOrderClick = { id -> navController.navigate("orders/$id") },
+                )
             }
 
             // ── ORDER DETAIL CLIENT ────────────────
@@ -190,9 +222,7 @@ fun NavGraph(
             composable(Screen.Profile.route) {
                 if (!isAuthenticated) {
                     LaunchedEffect(Unit) {
-                        navController.navigate(Screen.Login.route) {
-                            popUpTo(Screen.Home.route)
-                        }
+                        navController.navigate(Screen.Login.route) { popUpTo(Screen.Home.route) }
                     }
                 } else {
                     ProfileScreen(
@@ -202,8 +232,22 @@ fun NavGraph(
                                 popUpTo(0) { inclusive = true }
                             }
                         },
+                        onSendNotification = { navController.navigate(Screen.SendNotification.route) },
                     )
                 }
+            }
+
+            // ── Notificaciones de staff ────────────
+            composable(Screen.SendNotification.route) {
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.popBackStack()
+                    }
+                    return@composable
+                }
+                SendNotificationScreen(
+                    onBack = { navController.popBackStack() },
+                )
             }
 
             // ── ADMIN DASHBOARD ────────────────────
@@ -414,26 +458,6 @@ fun NavGraph(
                     }
                 }
             }
-
-            composable(Screen.Profile.route) {
-                if (!isAuthenticated) {
-                    LaunchedEffect(Unit) {
-                        navController.navigate(Screen.Login.route) {
-                            popUpTo(Screen.Home.route)
-                        }
-                    }
-                } else {
-                    ProfileScreen(
-                        onLogout = {
-                            authViewModel.logout()
-                            navController.navigate(Screen.Login.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        },
-                    )
-                }
-            }
         }
     }
 }
-

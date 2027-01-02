@@ -1,6 +1,5 @@
 package com.jurado.shopapp.presentation.ui.auth
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -22,9 +20,10 @@ import com.jurado.shopapp.theme.*
 
 @Composable
 fun LoginScreen(
-    onLoginSuccess:  (isStaff: Boolean) -> Unit,
+    onLoginSuccess:       (isStaff: Boolean) -> Unit,
     onNavigateToRegister: () -> Unit,
-    viewModel: AuthViewModel = hiltViewModel(),
+    onForgotPassword:     () -> Unit = {},
+    viewModel:            AuthViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -72,18 +71,18 @@ fun LoginScreen(
 
             // Card del formulario
             Surface(
-                shape            = MaterialTheme.shapes.large,
-                color            = Surface,
-                tonalElevation   = 0.dp,
-                modifier         = Modifier.fillMaxWidth(),
+                shape          = MaterialTheme.shapes.large,
+                color          = Surface,
+                tonalElevation = 0.dp,
+                modifier       = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
 
                     // Error general
                     if (errorMsg != null) {
                         Surface(
-                            color  = Error.copy(alpha = 0.1f),
-                            shape  = MaterialTheme.shapes.small,
+                            color    = Error.copy(alpha = 0.1f),
+                            shape    = MaterialTheme.shapes.small,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
@@ -127,6 +126,19 @@ fun LoginScreen(
                         isLoading = isLoading,
                         enabled   = username.isNotBlank() && password.isNotBlank(),
                     )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    TextButton(
+                        onClick  = onForgotPassword,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    ) {
+                        Text(
+                            text  = "¿Olvidaste tu contraseña?",
+                            color = TextSecondary,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
             }
 
@@ -141,9 +153,9 @@ fun LoginScreen(
                 )
                 TextButton(onClick = onNavigateToRegister) {
                     Text(
-                        text  = "Regístrate",
-                        color = Accent,
-                        style = MaterialTheme.typography.bodyMedium,
+                        text       = "Regístrate",
+                        color      = Accent,
+                        style      = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
