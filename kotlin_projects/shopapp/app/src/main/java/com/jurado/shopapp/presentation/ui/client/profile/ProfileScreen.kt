@@ -21,10 +21,10 @@ import com.jurado.shopapp.presentation.viewmodel.ProfileViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
-    onEditProfile:      () -> Unit           = {},
-    onLogout:           () -> Unit           = {},
-    onSendNotification: () -> Unit           = {},
-    viewModel:          ProfileViewModel   = hiltViewModel(),
+    onEditProfile:      () -> Unit         = {},
+    onLogout:           () -> Unit         = {},
+    onSendNotification: () -> Unit         = {},
+    viewModel:          ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -93,8 +93,14 @@ fun ProfileScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-
                     Spacer(Modifier.height(4.dp))
+                    Text(
+                        text  = "Andrés Felipe Jurado Hernández",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    Spacer(Modifier.height(6.dp))
 
                     if (profile?.isStaff == true) {
                         SuggestionChip(onClick = {}, label = { Text("Staff") })
@@ -160,6 +166,13 @@ fun ProfileScreen(
                         Spacer(Modifier.width(8.dp))
                         Text("Cerrar sesión")
                     }
+
+                    Spacer(Modifier.height(20.dp))
+                    Text(
+                        text  = "ShopApp · Andrés Felipe Jurado Hernández",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
 
                     Spacer(Modifier.height(24.dp))
                 }

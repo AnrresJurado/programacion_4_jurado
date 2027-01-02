@@ -18,48 +18,48 @@ import com.jurado.shopapp.theme.*
 import kotlinx.coroutines.launch
 
 data class AdminNavItem(
-    val label:  String,
-    val icon:   ImageVector,
-    val route:  String,
+    val label: String,
+    val icon:  ImageVector,
+    val route: String,
 )
 
 val ADMIN_NAV_ITEMS = listOf(
-    AdminNavItem("Dashboard",  Icons.Default.Dashboard,     "admin"),
-    AdminNavItem("Categorías", Icons.Default.Category,      "admin/categories"),
-    AdminNavItem("Productos",  Icons.Default.Inventory,     "admin/products"),
-    AdminNavItem("Pedidos",    Icons.Default.ShoppingBag,   "admin/orders"),
-    AdminNavItem("Usuarios",   Icons.Default.People,        "admin/users"),
+    AdminNavItem("Dashboard",  Icons.Default.Dashboard,   "admin"),
+    AdminNavItem("Categorías", Icons.Default.Category,    "admin/categories"),
+    AdminNavItem("Productos",  Icons.Default.Inventory,   "admin/products"),
+    AdminNavItem("Pedidos",    Icons.Default.ShoppingBag, "admin/orders"),
+    AdminNavItem("Usuarios",   Icons.Default.People,      "admin/users"),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminScaffold(
-    currentRoute:  String,
-    user:          LoggedUser?,
-    onNavClick:    (String) -> Unit,
-    onStoreClick:  () -> Unit,
-    onLogout:      () -> Unit,
-    title:         String,
-    content:       @Composable (PaddingValues) -> Unit,
+    currentRoute: String,
+    user:         LoggedUser?,
+    onNavClick:   (String) -> Unit,
+    onStoreClick: () -> Unit,
+    onLogout:     () -> Unit,
+    title:        String,
+    content:      @Composable (PaddingValues) -> Unit,
 ) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope       = rememberCoroutineScope()
 
     ModalNavigationDrawer(
-        drawerState    = drawerState,
-        drawerContent  = {
+        drawerState   = drawerState,
+        drawerContent = {
             AdminDrawerContent(
-                currentRoute  = currentRoute,
-                user          = user,
-                onNavClick    = { route ->
+                currentRoute = currentRoute,
+                user         = user,
+                onNavClick   = { route ->
                     scope.launch { drawerState.close() }
                     onNavClick(route)
                 },
-                onStoreClick  = {
+                onStoreClick = {
                     scope.launch { drawerState.close() }
                     onStoreClick()
                 },
-                onLogout      = {
+                onLogout     = {
                     scope.launch { drawerState.close() }
                     onLogout()
                 },
@@ -69,7 +69,7 @@ fun AdminScaffold(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title   = {
+                    title = {
                         Text(
                             text       = title,
                             style      = MaterialTheme.typography.titleMedium,
@@ -86,8 +86,8 @@ fun AdminScaffold(
                         TextButton(onClick = onStoreClick) {
                             Text(
                                 "← Tienda",
-                                color = Accent,
-                                style = MaterialTheme.typography.bodySmall,
+                                color      = Accent,
+                                style      = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
@@ -131,6 +131,12 @@ private fun AdminDrawerContent(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary,
             )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text  = "Andrés Felipe Jurado Hernández",
+                style = MaterialTheme.typography.labelSmall,
+                color = TextFaint,
+            )
         }
 
         HorizontalDivider(color = Border, thickness = 0.5.dp)
@@ -169,9 +175,15 @@ private fun AdminDrawerContent(
                         fontWeight = FontWeight.SemiBold,
                         color      = TextPrimary,
                     )
+                    Text(
+                        text  = "Andrés Felipe Jurado Hernández",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = TextSecondary,
+                    )
+                    Spacer(Modifier.height(2.dp))
                     Surface(
-                        color  = Accent.copy(alpha = 0.15f),
-                        shape  = MaterialTheme.shapes.extraSmall,
+                        color = Accent.copy(alpha = 0.15f),
+                        shape = MaterialTheme.shapes.extraSmall,
                     ) {
                         Text(
                             text       = "Staff",
@@ -196,7 +208,7 @@ private fun AdminDrawerContent(
                     Icon(
                         item.icon,
                         contentDescription = item.label,
-                        tint = if (isSelected) Accent else TextSecondary,
+                        tint               = if (isSelected) Accent else TextSecondary,
                     )
                 },
                 label    = {

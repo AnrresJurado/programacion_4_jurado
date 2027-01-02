@@ -69,8 +69,8 @@ private fun DashboardContent(
     val timeStr = if (lastUpdated > 0) timeFmt.format(Date(lastUpdated)) else "—"
 
     LazyColumn(
-        modifier       = Modifier.fillMaxSize().background(Background),
-        contentPadding = PaddingValues(16.dp),
+        modifier            = Modifier.fillMaxSize().background(Background),
+        contentPadding      = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // Header
@@ -91,6 +91,11 @@ private fun DashboardContent(
                         text  = "Actualizado: $timeStr",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextFaint,
+                    )
+                    Text(
+                        text  = "Andrés Felipe Jurado Hernández",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = TextSecondary,
                     )
                 }
                 IconButton(onClick = onRefresh) {
@@ -114,12 +119,12 @@ private fun DashboardContent(
                     modifier = Modifier.weight(1f),
                 )
                 KpiCard(
-                    title   = "Categorías activas",
-                    value   = stats.activeCategories.toString(),
+                    title    = "Categorías activas",
+                    value    = stats.activeCategories.toString(),
                     subtitle = "${stats.totalCategories} total",
-                    icon    = Icons.Default.Category,
-                    color   = Info,
-                    onClick = { onNavigate("admin/categories") },
+                    icon     = Icons.Default.Category,
+                    color    = Info,
+                    onClick  = { onNavigate("admin/categories") },
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -260,8 +265,8 @@ private fun DashboardContent(
                             Icon(
                                 Icons.Default.Warning,
                                 contentDescription = null,
-                                tint    = Warning,
-                                modifier = Modifier.size(18.dp),
+                                tint               = Warning,
+                                modifier           = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
@@ -302,12 +307,12 @@ private fun DashboardContent(
                                     verticalAlignment     = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text     = product.name,
-                                        style    = MaterialTheme.typography.bodySmall,
-                                        color    = TextPrimary,
+                                        text       = product.name,
+                                        style      = MaterialTheme.typography.bodySmall,
+                                        color      = TextPrimary,
                                         fontWeight = FontWeight.Medium,
-                                        modifier = Modifier.weight(1f),
-                                        maxLines = 1,
+                                        modifier   = Modifier.weight(1f),
+                                        maxLines   = 1,
                                     )
                                     Surface(
                                         color = if (product.stock == 0)
@@ -355,9 +360,9 @@ private fun DashboardContent(
                             Triple("Usuarios",    Warning, "admin/users"),
                         )) { (label, color, route) ->
                             Surface(
-                                onClick  = { onNavigate(route) },
-                                color    = color.copy(alpha = 0.1f),
-                                shape    = MaterialTheme.shapes.medium,
+                                onClick = { onNavigate(route) },
+                                color   = color.copy(alpha = 0.1f),
+                                shape   = MaterialTheme.shapes.medium,
                             ) {
                                 Text(
                                     text       = label,
@@ -370,6 +375,20 @@ private fun DashboardContent(
                         }
                     }
                 }
+            }
+        }
+
+        // ── Pie de autoría ────────────────────────────────────
+        item {
+            Box(
+                modifier         = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text  = "ShopApp · Andrés Felipe Jurado Hernández",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextFaint,
+                )
             }
         }
     }

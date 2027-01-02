@@ -67,7 +67,13 @@ fun LoginScreen(
                 color = TextSecondary,
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text  = "Andrés Felipe Jurado Hernández",
+                color = TextSecondary,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Spacer(Modifier.height(36.dp))
 
             // Card del formulario
             Surface(
