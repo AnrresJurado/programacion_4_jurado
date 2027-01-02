@@ -1,19 +1,16 @@
 package com.jurado.shopapp.presentation.ui.uipublic.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -68,6 +65,12 @@ fun HomeScreen(
                         text  = "Los mejores productos seleccionados para ti.",
                         color = TextSecondary,
                         style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text  = "Desarrollado por Andrés Felipe Jurado Hernández",
+                        color = TextFaint,
+                        style = MaterialTheme.typography.labelSmall,
                     )
                     Spacer(Modifier.height(24.dp))
                     Button(

@@ -1,16 +1,19 @@
 package com.jurado.shopapp.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
+private val LightColorScheme = lightColorScheme(
     primary = Accent,
     onPrimary = AccentOnDark,
     primaryContainer = Surface2,
-    secondary = AccentLight,
-    onSecondary = AccentOnDark,
+    onPrimaryContainer = TextPrimary,
+    secondary = AccentDark,
+    onSecondary = Color.White,
+    secondaryContainer = Surface2,
+    onSecondaryContainer = TextPrimary,
     background = Background,
     onBackground = TextPrimary,
     surface = Surface,
@@ -26,7 +29,7 @@ private val DarkColorScheme = darkColorScheme(
 @Composable
 fun ShopAppTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = DarkColorScheme,
+        colorScheme = LightColorScheme,
         typography = Typography,
         shapes = Shapes,
         content = content,
